@@ -12,12 +12,13 @@ jobs:
           distribution: 'microsoft'
       - name: build the mod
         run: |
-          GRADLEW=$(find . -name gradlew -type f | head -n 1)
-          if [ -z "$GRADLEW" ]; then
-            echo "gradlew was not found - the project files are missing from this repository"
-            exit 1
+          ZIP=$(find . -name 'Sheathed-*.zip' -type f | sort -V | tail -n 1)
+          if [ -n "$ZIP" ]; then
+            echo "Building from $ZIP"
+            unzip -q "$ZIP" -d from-zip
+            cd from-zip
           fi
-          cd "$(dirname "$GRADLEW")"
+          cd "$(dirname "$(find . -name gradlew -type f | head -n 1)")"
           chmod +x gradlew
           ./gradlew build
       - uses: actions/upload-artifact@v7
