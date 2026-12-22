@@ -1,0 +1,31 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_leather": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:leather"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_leather"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "sheathed:sword_scabbard",
+      "sheathed:axe_holster",
+      "sheathed:crossbow_holster",
+      "sheathed:bow_sling",
+      "sheathed:trident_harness",
+      "sheathed:mace_loop",
+      "sheathed:spear_harness"
+    ]
+  }
+}
