@@ -1,9 +1,0 @@
-{
-  "values": [
-    "minecraft:mace",
-    {
-      "id": "#c:tools/mace",
-      "required": false
-    }
-  ]
-}
