@@ -1,6 +1,7 @@
+
 name: build
 on: [push, workflow_dispatch]
-
+ 
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -10,18 +11,34 @@ jobs:
         with:
           java-version: '25'
           distribution: 'microsoft'
-      - name: build the mod
+      - name: build the mods
         run: |
-          ZIP=$(find . -name 'Sheathed-*.zip' -type f | sort -V | tail -n 1)
-          if [ -n "$ZIP" ]; then
-            echo "Building from $ZIP"
-            unzip -q "$ZIP" -d from-zip
-            cd from-zip
+          mkdir -p jars work
+          failed=""
+          for mod in Sheathed StylishWeapons Looped; do
+            zip=$(find . -name "$mod-*.zip" -not -path "./work/*" -printf '%f\t%p\n' | sort -V | tail -n 1 | cut -f 2)
+            if [ -z "$zip" ]; then
+              echo "::notice::No $mod zip in this repository, skipping it"
+              continue
+            fi
+            echo "::group::$mod from $zip"
+            mkdir -p "work/$mod"
+            unzip -q "$zip" -d "work/$mod"
+            gradlew=$(find "work/$mod" -name gradlew -type f | head -n 1)
+            if [ -n "$gradlew" ] && (cd "$(dirname "$gradlew")" && chmod +x gradlew && ./gradlew build); then
+              find "work/$mod" -path '*/build/libs/*.jar' -not -name '*-sources.jar' -exec cp {} jars/ \;
+            else
+              failed="$failed $mod"
+            fi
+            echo "::endgroup::"
+          done
+          ls -l jars
+          if [ -n "$failed" ]; then
+            echo "::error::Did not build:$failed"
+            exit 1
           fi
-          cd "$(dirname "$(find . -name gradlew -type f | head -n 1)")"
-          chmod +x gradlew
-          ./gradlew build
       - uses: actions/upload-artifact@v7
+        if: always()
         with:
-          name: Sheathed-mod-jar
-          path: '**/build/libs/*.jar'
+          name: mod-jars
+          path: jars/*.jar
