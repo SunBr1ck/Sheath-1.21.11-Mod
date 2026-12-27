@@ -15,7 +15,7 @@ jobs:
         run: |
           mkdir -p jars work
           failed=""
-          for mod in Sheathed StylishWeapons Looped; do
+          for mod in Sheathed StylishWeapons Looped FightingStyles; do
             zip=$(find . -name "$mod-*.zip" -not -path "./work/*" -printf '%f\t%p\n' | sort -V | tail -n 1 | cut -f 2)
             if [ -z "$zip" ]; then
               echo "::notice::No $mod zip in this repository, skipping it"
@@ -40,5 +40,5 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: mod-jars
+          name: the-mod-jars
           path: jars/*.jar
